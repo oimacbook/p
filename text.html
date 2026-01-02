@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>wew</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body{margin:0; font-family:'Segoe UI',Tahoma,Arial,Helvetica,sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#8B0000,#000000); color:#fff; overflow:hidden}
+    .card{background:rgba(255,255,255,0.06); padding:32px; border-radius:12px; box-shadow:0 10px 30px rgba(2,6,23,0.6); text-align:center; backdrop-filter: blur(6px); max-width:600px}
+    h1{font-size:2.4rem; margin:0 0 8px; transform-origin:center; transition:transform .6s cubic-bezier(.22,1,.36,1)}
+    p{opacity:.9}
+    .glow{animation:glow 2s infinite alternate}
+    @keyframes glow{from{text-shadow:0 0 8px rgba(255,255,255,.08);}to{text-shadow:0 0 24px rgba(255,255,255,.18);}}
+    .controls{margin-top:18px; display:flex; gap:10px; justify-content:center}
+    button{background:#fff;color:#0b1220;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+    .theme-dark{filter:brightness(.95) saturate(1.05)}
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1 id="title">kumaha barudak</h1>
+    <p id="subtitle">wkwkwkwkwk — enjoy the little things!</p>
+    <div class="controls">
+      <button id="bounceBtn">Play bounce</button>
+      <button id="themeBtn">Toggle theme</button>
+      <button id="confettiBtn">Confetti</button>
+      <button id="shuffleBtn">Shuffle text</button>
+      <button id="sparkleBtn">Sparkle</button>
+    </div>
+  </div>
+
+  <script>
+    const title = document.getElementById('title');
+    const card = document.getElementById('card');
+    const bounceBtn = document.getElementById('bounceBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    const confettiBtn = document.getElementById('confettiBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const sparkleBtn = document.getElementById('sparkleBtn');
+
+    // gentle entry animation
+    window.addEventListener('load', ()=> {
+      card.style.transform = 'translateY(16px)';
+      card.style.opacity = '0';
+      requestAnimationFrame(()=> {
+        card.style.transition = 'transform 700ms cubic-bezier(.22,1,.36,1), opacity 700ms';
+        card.style.transform = 'translateY(0)';
+        card.style.opacity = '1';
+      });
+      // subtle pulsing glow
+      title.classList.add('glow');
+    });
+
+    // bounce effect
+    bounceBtn.addEventListener('click', ()=> {
+      title.style.transition = 'transform 600ms cubic-bezier(.22,1,.36,1)';
+      title.style.transform = 'scale(1.12) translateY(-6px)';
+      setTimeout(()=> title.style.transform = 'scale(1) translateY(0)', 600);
+    });
+
+    // theme toggle (light/dark)
+    let dark = true;
+    themeBtn.addEventListener('click', ()=> {
+      dark = !dark;
+      document.body.classList.toggle('theme-dark', dark);
+    });
+
+    // tiny confetti (canvas based)
+    confettiBtn.addEventListener('click', ()=> {
+      const canvas = document.createElement('canvas');
+      canvas.style.position='fixed'; canvas.style.left=0; canvas.style.top=0; canvas.width=innerWidth; canvas.height=innerHeight; canvas.style.pointerEvents='none';
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      const pieces = Array.from({length:90}, ()=>({
+        x: Math.random()*canvas.width,
+        y: -10 - Math.random()*200,
+        vx: (Math.random()-0.5)*6,
+        vy: 2+Math.random()*4,
+        r: 3+Math.random()*6,
+        c: `hsl(${Math.random()*360} 90% 60%)`
+      }));
+      let ticks=0;
+      function draw(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        pieces.forEach(p=>{
+          p.x += p.vx; p.y += p.vy; p.vy += 0.05;
+          ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r,p.r,0,0,Math.PI*2); ctx.fill();
+        });
+        ticks++;
+        if(ticks<240){ requestAnimationFrame(draw); } else { canvas.remove(); }
+      }
+      draw();
+    });
+
+    // shuffle subtitle text
+    shuffleBtn.addEventListener('click', ()=>{
+      const variants = [
+        'enjoy the little things!',
+      ];
+      const s = document.getElementById('subtitle');
+      s.style.opacity = '0';
+      setTimeout(()=>{
+        s.textContent = variants[Math.floor(Math.random()*variants.length)];
+        s.style.opacity = '1';
+      },220);
+    });
+
+    // sparkle effect inside card
+    sparkleBtn.addEventListener('click', ()=>{
+      for(let i=0;i<18;i++){
+        const sp = document.createElement('div');
+        const size = 6 + Math.random()*18;
+        sp.style.position='absolute'; sp.style.pointerEvents='none';
+        sp.style.width = size+'px'; sp.style.height = size+'px';
+        sp.style.left = (card.offsetLeft + Math.random()*card.offsetWidth) + 'px';
+        sp.style.top = (card.offsetTop + Math.random()*card.offsetHeight) + 'px';
+        sp.style.borderRadius='50%';
+        sp.style.background = 'radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,255,0.2) 40%, rgba(255,255,255,0) 100%)';
+        sp.style.transform = 'translateY(0) scale(0.8)';
+        sp.style.opacity = '0.95';
+        sp.style.transition = 'transform 900ms cubic-bezier(.22,1,.36,1), opacity 900ms';
+        document.body.appendChild(sp);
+        requestAnimationFrame(()=>{
+          sp.style.transform = 'translateY(-80px) scale(1.4)';
+          sp.style.opacity = '0';
+        });
+        setTimeout(()=> sp.remove(), 950);
+      }
+    });
+  </script>
+
+  <!-- 3D canvas and loader placeholders -->
+  <canvas class="webgl" style="position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;"></canvas>
+  <div id="preloader" style="position:fixed;left:10px;top:10px;z-index:50;pointer-events:none">Loading...</div>
+  <div id="loading-text" style="position:fixed;left:10px;top:40px;z-index:50;pointer-events:none">loading</div>
+
+  <!-- external GSAP (global) for scripts that expect it -->
+  <script src="https://unpkg.com/gsap@3.12.2/dist/gsap.min.js"></script>
+  <script src="https://unpkg.com/gsap@3.12.2/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/dat.gui@0.7.9/build/dat.gui.min.js"></script>
+
+  <!-- Load main.js as a module (combined behavior) -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>
